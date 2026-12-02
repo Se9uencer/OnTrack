@@ -190,6 +190,33 @@ final class FaithLogEntry {
 }
 
 @Model
+final class Medicine {
+    var id: String = UUID().uuidString // what a Shortcuts automation stores
+    var name: String = ""
+    var doseLabel: String = "" // "500 mg"
+    var timesPerDay: Int = 1 // 0 = as needed
+    var reminderMinutes: Int? = nil // minutes after midnight
+    var createdAt: Date = Date()
+    @Relationship(deleteRule: .cascade, inverse: \MedicineDose.medicine) var doses: [MedicineDose]? = []
+
+    init(name: String) { self.name = name }
+
+    var title: String { doseLabel.isEmpty ? name : "\(name) · \(doseLabel)" }
+    var doseDates: [Date] { (doses ?? []).map(\.date) }
+    func count(on day: Date) -> Int {
+        doseDates.filter { Calendar.current.isDate($0, inSameDayAs: day) }.count
+    }
+}
+
+@Model
+final class MedicineDose {
+    var date: Date = Date()
+    var medicine: Medicine? = nil
+
+    init(date: Date) { self.date = date }
+}
+
+@Model
 final class UserProfile {
     var age: Int = 25
     var heightCm: Double = 175

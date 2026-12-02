@@ -64,12 +64,6 @@ enum TourSlides {
              tryIt: "See progress photos") {
             TabRouter.shared.navigate(to: .weight, deepLink: .weightGallery)
         },
-        Spec(id: "tour-coach", icon: "brain.head.profile", title: "Your AI coach",
-             message: "Ask anything — the Coach knows your real logs, workouts, and weight, and gives you a daily insight.",
-             tryIt: "Open Coach") {
-            TabRouter.shared.selected = .today
-            TabRouter.shared.presentCoach = true
-        },
         Spec(id: "tour-targets", icon: "slider.horizontal.3", title: "Tune your targets",
              message: "Calories and macros are computed from your profile — override any of them anytime.",
              tryIt: "Open Settings", ctaTitle: "Done") {

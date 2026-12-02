@@ -20,6 +20,9 @@ struct SettingsView: View {
                     profileSection(profile)
                     targetsSection(profile)
                 }
+                Section {
+                    NavigationLink { MedicineView() } label: { Label("Medicine", systemImage: "pills.fill") }
+                }
                 Section("Units") {
                     Picker("Weight units", selection: $useMetric) {
                         Text("Pounds (lb)").tag(false)
@@ -48,7 +51,7 @@ struct SettingsView: View {
                 } header: {
                     Text("AI")
                 } footer: {
-                    Text("Powers the Coach and Photo Meal features by sending meal photos and summaries of your workouts, diet, weight, and profile to Google Gemini via the developer's proxy. Apple Health data is never sent. Turn off to stop all AI data sharing.")
+                    Text("Powers Photo Meal and AI food estimates by sending meal photos, descriptions, and food names to Google Gemini via the developer's proxy. Apple Health data is never sent. Turn off to stop all AI data sharing.")
                 }
                 Section {
                     Link("Privacy Policy", destination: Self.privacyPolicyURL)

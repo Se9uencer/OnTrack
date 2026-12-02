@@ -3,29 +3,32 @@ import SwiftData
 
 @main
 struct OnTrackApp: App {
-    let container: ModelContainer
-    @AppStorage("hasOnboarded") private var hasOnboarded = false
-
-    init() {
-        let schema = Schema([
-            BodyWeightEntry.self, CustomExercise.self, WorkoutTemplate.self,
-            TemplateExercise.self, WorkoutSession.self, LoggedSet.self,
-            FoodItem.self, DiaryEntry.self, UserProfile.self, FaithLogEntry.self,
-        ])
+    static let schema = Schema([
+        BodyWeightEntry.self, CustomExercise.self, WorkoutTemplate.self,
+        TemplateExercise.self, WorkoutSession.self, LoggedSet.self,
+        FoodItem.self, DiaryEntry.self, UserProfile.self, FaithLogEntry.self,
+        Medicine.self, MedicineDose.self,
+    ])
+    /// Static so the Log Medicine Shortcuts action shares the UI's store and context.
+    static let container: ModelContainer = {
         do {
-            container = try ModelContainer(
+            return try ModelContainer(
                 for: schema,
                 configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .automatic)
             )
         } catch {
             // ponytail: CloudKit needs signing + iCloud login; fall back to local-only so dev builds still run
-            container = try! ModelContainer(
+            return try! ModelContainer(
                 for: schema,
                 configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none)
             )
         }
+    }()
+    @AppStorage("hasOnboarded") private var hasOnboarded = false
+
+    init() {
         NotificationService.shared.setupDelegate()
-        MigrationService.dedupeFoodItems(in: container.mainContext)
+        MigrationService.dedupeFoodItems(in: Self.container.mainContext)
     }
 
     var body: some Scene {
@@ -41,7 +44,7 @@ struct OnTrackApp: App {
             .tint(.blue)
             .scrollDismissesKeyboard(.interactively)
         }
-        .modelContainer(container)
+        .modelContainer(Self.container)
     }
 }
 
@@ -63,8 +66,6 @@ enum TourDeepLink: Equatable {
 final class TabRouter: ObservableObject {
     static let shared = TabRouter()
     @Published var selected: AppTab = .today
-    /// Set to true to push the Coach screen onto the Today tab's stack.
-    @Published var presentCoach = false
     @Published var pendingDeepLink: TourDeepLink?
     /// Set by Settings' "Take the tour" row. The tour is always presented from Today
     /// (never from Settings itself) so a slide's "Try it" only ever has to dismiss
@@ -82,6 +83,7 @@ final class TabRouter: ObservableObject {
 
 struct RootTabView: View {
     @StateObject private var router = TabRouter.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $router.selected) {
@@ -100,6 +102,9 @@ struct RootTabView: View {
             FaithView()
                 .tabItem { Label("Faith", systemImage: "moon.stars.fill") }
                 .tag(AppTab.faith)
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { MedicineService.refreshReminders() } // tops up the notification horizon
         }
     }
 }
