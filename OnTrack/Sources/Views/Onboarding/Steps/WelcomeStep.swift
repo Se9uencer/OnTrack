@@ -13,7 +13,7 @@ struct WelcomeStep: View {
                 Text("Welcome to OnTrack")
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
-                Text("Diet, training, and weight in one place — with an AI coach that actually knows your data.")
+                Text("Diet, training, and weight in one place.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

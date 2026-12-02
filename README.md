@@ -2,7 +2,7 @@
 
 [<img src="https://img.shields.io/badge/Download_on_the-App_Store-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Download on the App Store" />](https://apps.apple.com/us/app/ontrack-fitness-faith/id6791721388)
 
-All-in-one personal fitness app for iPhone: body weight, gym workouts/splits, diet tracking, and an AI coach powered by Google Gemini. Local-first (SwiftData) — no accounts, no user-data backend.
+All-in-one personal fitness app for iPhone: body weight, gym workouts/splits, and diet tracking with AI meal estimates powered by Google Gemini. Local-first (SwiftData) — no accounts, no user-data backend.
 
 ## Setup
 
@@ -23,4 +23,4 @@ Archive (Product → Archive) → Distribute → App Store Connect → TestFligh
 - `OnTrack/Sources/Models/` — SwiftData models (CloudKit-compatible: defaults on everything, optional relationships) + bundled exercise database (616 exercises, read-only JSON kept out of SwiftData so CloudKit sync doesn't duplicate it)
 - `OnTrack/Sources/Services/` — HealthKit, food search (Open Food Facts + USDA), AI client (Gemini via proxy), notifications, TDEE/macro math
 - `proxy/` — Cloudflare Worker that fronts the Gemini API
-- `OnTrack/Sources/Views/` — one folder per tab: Today, Diet, Workout, Weight, Coach, Settings, plus Onboarding
+- `OnTrack/Sources/Views/` — one folder per tab: Today, Diet, Workout, Weight, Faith, Medicine, Settings, plus Onboarding

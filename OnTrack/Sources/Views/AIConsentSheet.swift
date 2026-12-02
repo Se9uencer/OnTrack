@@ -22,7 +22,7 @@ struct AIConsentSheet: View {
                         Text("AI features use Google Gemini")
                             .font(.title3.bold())
                             .multilineTextAlignment(.center)
-                        Text("To power the Coach and Photo Meal estimates, OnTrack sends some of your data to Google Gemini. Your choice — you can turn this off anytime in Settings.")
+                        Text("To power Photo Meal and AI food estimates, OnTrack sends some of your data to Google Gemini. Your choice — you can turn this off anytime in Settings.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -31,9 +31,9 @@ struct AIConsentSheet: View {
 
                     VStack(alignment: .leading, spacing: 14) {
                         row("photo.fill", "What's shared",
-                            "Meal photos you analyze, and summaries of your workouts, diet, weight entries, and profile.")
+                            "Meal photos you analyze, any description you type, and the names of foods you ask AI to estimate.")
                         row("heart.slash.fill", "What's never shared",
-                            "Data from Apple Health is never sent.")
+                            "Your workouts, weight, diet log, profile, and Apple Health data are never sent.")
                         row("server.rack", "How it's sent",
                             "Through the developer's own proxy server to Google Gemini, over an encrypted connection.")
                     }

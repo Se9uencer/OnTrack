@@ -13,7 +13,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    // MARK: Rest timer — the only notification the app sends.
+    // MARK: Rest timer (medicine reminders live in MedicineService)
     func scheduleRestDone(seconds: TimeInterval) {
         let content = UNMutableNotificationContent()
         content.title = "Rest over"

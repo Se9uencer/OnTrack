@@ -1,7 +1,7 @@
 # OnTrack Privacy Policy
 
 **Effective date:** 11 July 2026
-**Last updated:** 12 July 2026
+**Last updated:** 2 December 2026
 
 OnTrack ("the app", "we", "us") is a personal fitness tracker for iPhone. This
 policy explains what data the app handles, where it goes, and your choices.
@@ -22,8 +22,8 @@ those providers act as independent controllers under their own privacy policies.
 
 ## 2. Data stored on your device (never leaves unless Section 4 applies)
 
-All of the following is stored locally on your iPhone using Apple's on-device
-database. It is not transmitted to us (we operate no server) and not sold or
+All of the following is stored locally on your iPhone in Apple's on-device
+database or, for photos, in the app's own storage. It is not transmitted to us (we operate no server) and not sold or
 shared:
 
 - **Profile:** age, sex, height, activity level, weight goal, and any calorie or
@@ -32,6 +32,13 @@ shared:
 - **Diet log:** foods you log and their calories, protein, carbohydrates, fat,
   and dates.
 - **Workouts:** exercises, sets, reps, weights, dates, and your saved templates.
+- **Medicines:** the names, dose labels, schedules, reminder times, and doses you
+  log. These are never sent to the AI provider or to any server of ours.
+- **Prayer logs:** the faith tradition you choose, and the prayers you log with
+  their dates and status. These are never sent to the AI provider.
+- **Photos:** progress photos you attach to weigh-ins, which are never sent to the
+  AI provider, and meal photos you save with a food (see Section 4.1 for how meal
+  photos are analyzed).
 - **App settings:** units and reminder preferences.
 
 If your device has iCloud Backup enabled, this local data may be included in
@@ -55,25 +62,24 @@ in the iOS Settings → Health → Data Access & Devices, or in Apple Health.
 OnTrack sends data off your device **only** for the specific features below.
 Each provider is a separate company with its own privacy policy.
 
-### 4.1 AI Coach and Photo Meal estimates — Google Gemini
-These AI features are **off until you opt in.** The first time you use the AI
-Coach or "Photo Meal," the app shows a disclosure naming Google Gemini and asks
-for your consent; nothing is sent to Google unless you allow it, and you can
-revoke consent at any time in Settings → AI.
+### 4.1 Photo Meal and AI food estimates — Google Gemini
+These AI features are **off until you opt in.** The first time you use "Photo
+Meal" or ask AI to estimate a food, the app shows a disclosure naming Google
+Gemini and asks for your consent; nothing is sent to Google unless you allow it,
+and you can revoke consent at any time in Settings → AI.
 
-Once you have opted in and use the AI Coach or the "Photo Meal" nutrition
-estimator, the app sends your request through our server proxy to Google's Gemini
-API, which generates the response. The proxy only forwards your request to Google
-and does not store it. What is sent:
+Once you have opted in and use one of these features, the app sends your request
+through our server proxy to Google's Gemini API, which generates the response.
+The proxy only forwards your request to Google and does not store it. What is
+sent:
 
-- **AI Coach:** the text of your questions and the conversation, plus a summary
-  of data you have logged **in the app** — your profile (age, sex, height, goal,
-  activity level), your app-logged weigh-ins, daily nutrition totals, and workout
-  summaries. **Apple Health data is excluded from this summary.**
 - **Photo Meal:** the food **photograph** you provide and any description you
   type, so the model can estimate its nutrition.
+- **AI food estimate:** the food name you searched for.
 
-We send this only to generate coaching text and nutrition estimates. We use
+Your profile, weigh-ins, diet log, workouts, medicines, and Apple Health data are not sent.
+
+We send this only to generate nutrition estimates. We use
 Google's paid API tier, under which **your content is not used to train Google's
 models**. Google processes it as a service provider under its terms
 (https://ai.google.dev/gemini-api/terms) and privacy policy
@@ -100,11 +106,12 @@ the receiving service can see your device's IP address.
 
 ## 6. Camera, Photos, and Notifications
 
-- **Camera:** used only to scan food barcodes and to photograph meals for
-  nutrition estimates (see Section 4.1).
-- **Photo Library:** if you choose a meal photo from your library, iOS shares
+- **Camera:** used only to scan food barcodes, to photograph meals for nutrition
+  estimates (see Section 4.1), and to take progress photos.
+- **Photo Library:** if you choose a meal or progress photo from your library, iOS shares
   only the photo you pick; the app cannot browse your library.
-- **Notifications:** local reminders (e.g. a daily weigh-in nudge) generated on
+- **Notifications:** local reminders (e.g. the workout rest timer and medicine
+  reminders, which name the medicine) generated on
   your device. We operate no push server.
 
 ## 7. Data retention and deletion

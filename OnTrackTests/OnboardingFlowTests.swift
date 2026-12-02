@@ -202,10 +202,10 @@ final class OnboardingFlowTests: XCTestCase {
 
     // MARK: The replayable full tour
 
-    func testFullTourHasTenUniquelyIdentifiedSlides() {
+    func testFullTourHasNineUniquelyIdentifiedSlides() {
         let steps = TourSlides.all()
-        XCTAssertEqual(steps.count, 10)
-        XCTAssertEqual(Set(steps.map(\.id)).count, 10, "every tour slide id must be unique")
+        XCTAssertEqual(steps.count, 9)
+        XCTAssertEqual(Set(steps.map(\.id)).count, 9, "every tour slide id must be unique")
     }
 
     func testOnlyTheLastTourSlideFinishesRatherThanContinuing() {

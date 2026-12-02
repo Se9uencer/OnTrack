@@ -22,11 +22,6 @@ enum AIClient {
     // ponytail: extractable from binary — blocks drive-by abuse only; per-IP rate limit on the Worker is the real control
     static let appToken = (Bundle.main.object(forInfoDictionaryKey: "APP_TOKEN") as? String) ?? ""
 
-    struct Message: Codable {
-        let role: String
-        let content: String
-    }
-
     private static func proxyRequest(timeout: TimeInterval) -> URLRequest {
         var req = URLRequest(url: endpoint)
         req.httpMethod = "POST"
@@ -34,59 +29,6 @@ enum AIClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if !appToken.isEmpty { req.setValue(appToken, forHTTPHeaderField: "x-app-token") }
         return req
-    }
-
-    /// Streaming completion — yields content deltas as they arrive (SSE).
-    static func stream(messages: [Message]) -> AsyncThrowingStream<String, Error> {
-        AsyncThrowingStream { continuation in
-            let task = Task {
-                do {
-                    var req = proxyRequest(timeout: 30)
-                    req.httpBody = try JSONSerialization.data(withJSONObject: [
-                        "messages": messages.map { ["role": $0.role, "content": $0.content] },
-                        "temperature": 0.6,
-                        "max_tokens": 1024,
-                        "stream": true,
-                    ])
-                    let (bytes, response) = try await URLSession.shared.bytes(for: req)
-                    if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-                        throw http.statusCode == 429 ? AIError.rateLimited : AIError.http(http.statusCode)
-                    }
-                    for try await line in bytes.lines {
-                        guard line.hasPrefix("data: ") else { continue }
-                        let payload = String(line.dropFirst(6))
-                        if payload == "[DONE]" { break }
-                        if let data = payload.data(using: .utf8),
-                           let chunk = try? JSONDecoder().decode(StreamChunk.self, from: data),
-                           let delta = chunk.choices.first?.delta.content {
-                            continuation.yield(delta)
-                        }
-                    }
-                    continuation.finish()
-                } catch {
-                    continuation.finish(throwing: error)
-                }
-            }
-            continuation.onTermination = { _ in task.cancel() }
-        }
-    }
-
-    /// Full completion via the streaming path — avoids idle timeouts on slow
-    /// generations since bytes keep flowing while the model writes.
-    static func complete(messages: [Message]) async throws -> String {
-        var result = ""
-        for try await delta in stream(messages: messages) {
-            result += delta
-        }
-        return result
-    }
-
-    private struct StreamChunk: Decodable {
-        struct Choice: Decodable {
-            struct Delta: Decodable { let content: String? }
-            let delta: Delta
-        }
-        let choices: [Choice]
     }
 
     // MARK: - Photo meal estimation (multimodal)
@@ -100,7 +42,7 @@ enum AIClient {
     }
 
     /// Text-only estimate for a food the local/online search couldn't find at all — the
-    /// empty-search-result fallback (not the paywalled photo/coach features; an empty search
+    /// empty-search-result fallback (not the paywalled photo feature; an empty search
     /// is broken core functionality, not an upsell). Caller is responsible for rate limiting.
     static func estimateFood(name: String) async throws -> MealEstimate {
         let prompt = "You are a nutritionist. Estimate the nutrition of a typical single serving of: \(name). Respond with ONLY a JSON object, no other text, in exactly this format: {\"name\": \"short dish name\", \"calories\": 0, \"protein_g\": 0, \"carbs_g\": 0, \"fat_g\": 0}"

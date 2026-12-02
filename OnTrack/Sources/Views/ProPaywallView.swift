@@ -20,7 +20,7 @@ struct ProPaywallView: View {
                     Text("OnTrack Pro")
                         .font(.title3.bold())
                         .multilineTextAlignment(.center)
-                    Text("The AI Coach, daily insights, and Photo Meal are part of OnTrack Pro.")
+                    Text("Photo Meal is part of OnTrack Pro.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
