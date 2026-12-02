@@ -22,8 +22,8 @@ those providers act as independent controllers under their own privacy policies.
 
 ## 2. Data stored on your device (never leaves unless Section 4 applies)
 
-All of the following is stored locally on your iPhone using Apple's on-device
-database. It is not transmitted to us (we operate no server) and not sold or
+All of the following is stored locally on your iPhone in Apple's on-device
+database or, for photos, in the app's own storage. It is not transmitted to us (we operate no server) and not sold or
 shared:
 
 - **Profile:** age, sex, height, activity level, weight goal, and any calorie or
@@ -34,6 +34,11 @@ shared:
 - **Workouts:** exercises, sets, reps, weights, dates, and your saved templates.
 - **Medicines:** the names, dose labels, schedules, reminder times, and doses you
   log. These are never sent to the AI provider or to any server of ours.
+- **Prayer logs:** the faith tradition you choose, and the prayers you log with
+  their dates and status. These are never sent to the AI provider.
+- **Photos:** progress photos you attach to weigh-ins, which are never sent to the
+  AI provider, and meal photos you save with a food (see Section 4.1 for how meal
+  photos are analyzed).
 - **App settings:** units and reminder preferences.
 
 If your device has iCloud Backup enabled, this local data may be included in
@@ -101,9 +106,9 @@ the receiving service can see your device's IP address.
 
 ## 6. Camera, Photos, and Notifications
 
-- **Camera:** used only to scan food barcodes and to photograph meals for
-  nutrition estimates (see Section 4.1).
-- **Photo Library:** if you choose a meal photo from your library, iOS shares
+- **Camera:** used only to scan food barcodes, to photograph meals for nutrition
+  estimates (see Section 4.1), and to take progress photos.
+- **Photo Library:** if you choose a meal or progress photo from your library, iOS shares
   only the photo you pick; the app cannot browse your library.
 - **Notifications:** local reminders (e.g. the workout rest timer and medicine
   reminders, which name the medicine) generated on
