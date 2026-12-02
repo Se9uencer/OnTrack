@@ -39,9 +39,11 @@ struct LogMedicineIntent: AppIntent {
         // The process can be suspended once this returns, so wait for reminders to update.
         await MedicineService.refreshReminders().value
         let count = current.count(on: now)
-        return .result(dialog: current.timesPerDay > 0
+        // Explicit type: Xcode 16.4 (CI) can't infer it through the ternary.
+        let dialog: IntentDialog = current.timesPerDay > 0
             ? "\(current.name) logged, \(count) of \(current.timesPerDay) today."
-            : "\(current.name) logged.")
+            : "\(current.name) logged."
+        return .result(dialog: dialog)
     }
 
     @MainActor
