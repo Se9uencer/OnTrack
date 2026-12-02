@@ -3,7 +3,6 @@ import SwiftData
 import Charts
 
 struct TodayView: View {
-    @Environment(\.modelContext) private var context
     @Query private var profiles: [UserProfile]
     @Query(sort: \BodyWeightEntry.date, order: .reverse) private var weights: [BodyWeightEntry]
     @Query(sort: \DiaryEntry.date) private var allEntries: [DiaryEntry]
@@ -11,13 +10,6 @@ struct TodayView: View {
     @Query private var faithEntries: [FaithLogEntry]
     @AppStorage("useMetric") private var useMetric = false
     @AppStorage("faithTradition") private var faithTradition = ""
-    @AppStorage("dailyInsightDate") private var insightDate = ""
-    @AppStorage("dailyInsightText") private var insightText = ""
-    @AppStorage("aiConsentGiven") private var aiConsentGiven = false
-    @State private var loadingInsight = false
-    @State private var insightError: String?
-    @State private var showConsent = false
-    @State private var showPaywall = false
     @State private var showSettings = false
     @State private var showSources = false
     @State private var showingTour = false
@@ -35,7 +27,6 @@ struct TodayView: View {
                     weightCard
                     workoutCard
                     if !faithTradition.isEmpty { faithCard }
-                    insightCard
                     if tourResumeIndex >= 0 {
                         continueTourCard
                     } else if tourVersionSeen < TourSlides.currentVersion {
@@ -56,15 +47,6 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showSources) {
                 NavigationStack { SourcesView() }
-            }
-            .navigationDestination(isPresented: $router.presentCoach) {
-                CoachView()
-            }
-            .sheet(isPresented: $showConsent) {
-                AIConsentSheet { generateInsight() }
-            }
-            .sheet(isPresented: $showPaywall) {
-                ProPaywallView { generateInsight() }
             }
             .fullScreenCover(isPresented: $showingTour) {
                 TourView(startAt: max(tourResumeIndex, 0))
@@ -368,81 +350,6 @@ struct TodayView: View {
             .card()
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: AI insight (cached once per day)
-
-    private var insightCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Coach").font(.headline)
-            if loadingInsight {
-                HStack { ProgressView(); Text("Thinking…").foregroundStyle(.secondary) }
-            } else if isInsightFresh {
-                Text(LocalizedStringKey(insightText))
-                Text("AI-generated — not medical or nutritional advice.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Button("Ask the coach more") { router.presentCoach = true }
-                    .font(.subheadline)
-            } else {
-                if let insightError {
-                    Text(insightError).font(.footnote).foregroundStyle(.red)
-                }
-                Button {
-                    generateInsight()
-                } label: {
-                    Label("Get today's insight", systemImage: "lightbulb.fill")
-                }
-            }
-            Button {
-                router.presentCoach = true
-            } label: {
-                Label("Open Coach chat", systemImage: "brain.head.profile")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .card()
-    }
-
-    private var isInsightFresh: Bool {
-        insightDate == todayKey && !insightText.isEmpty
-    }
-
-    private var todayKey: String {
-        Date().formatted(.iso8601.year().month().day())
-    }
-
-    private func generateInsight() {
-        guard Pro.isActive else { showPaywall = true; return }
-        guard aiConsentGiven else { showConsent = true; return }
-        loadingInsight = true
-        insightError = nil
-        Task {
-            guard let dataContext = await CoachContext.build(context: context) else {
-                await MainActor.run {
-                    loadingInsight = false
-                    insightError = "Log a few meals, weigh-ins, or workouts first, then I can give you a real insight."
-                }
-                return
-            }
-            do {
-                let text = try await AIClient.complete(messages: [
-                    .init(role: "system", content: CoachContext.systemPrompt + "\n\nUser's recent data:\n" + dataContext),
-                    .init(role: "user", content: "Give me a short daily insight (3-4 sentences max): how am I tracking against my goal, and the single most useful thing to focus on today?"),
-                ])
-                await MainActor.run {
-                    insightText = text
-                    insightDate = todayKey
-                    loadingInsight = false
-                }
-            } catch {
-                await MainActor.run {
-                    insightError = error.localizedDescription
-                    loadingInsight = false
-                }
-            }
-        }
     }
 }
 

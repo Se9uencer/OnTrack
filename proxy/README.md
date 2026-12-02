@@ -44,7 +44,7 @@ Two layers protect your bill:
    ceiling. If it's hit, AI requests fail gracefully in the app ("AI is busy
    right now") and everything else keeps working.
 
-Gemini 2.5 Flash is cheap (~$0.002–0.01 per coach message or meal photo). Costs
+Gemini 2.5 Flash is cheap (~$0.002–0.01 per meal photo). Costs
 scale with active users, so pick a cap you're comfortable funding for a free
 app. If usage grows enough to matter, that's the signal to add BYOK or a paid
 tier — the app only talks to this proxy, so that's a proxy/app change, not a

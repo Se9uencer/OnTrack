@@ -1,7 +1,7 @@
 # OnTrack Privacy Policy
 
 **Effective date:** 11 July 2026
-**Last updated:** 12 July 2026
+**Last updated:** 2 December 2026
 
 OnTrack ("the app", "we", "us") is a personal fitness tracker for iPhone. This
 policy explains what data the app handles, where it goes, and your choices.
@@ -55,25 +55,24 @@ in the iOS Settings → Health → Data Access & Devices, or in Apple Health.
 OnTrack sends data off your device **only** for the specific features below.
 Each provider is a separate company with its own privacy policy.
 
-### 4.1 AI Coach and Photo Meal estimates — Google Gemini
-These AI features are **off until you opt in.** The first time you use the AI
-Coach or "Photo Meal," the app shows a disclosure naming Google Gemini and asks
-for your consent; nothing is sent to Google unless you allow it, and you can
-revoke consent at any time in Settings → AI.
+### 4.1 Photo Meal and AI food estimates — Google Gemini
+These AI features are **off until you opt in.** The first time you use "Photo
+Meal" or ask AI to estimate a food, the app shows a disclosure naming Google
+Gemini and asks for your consent; nothing is sent to Google unless you allow it,
+and you can revoke consent at any time in Settings → AI.
 
-Once you have opted in and use the AI Coach or the "Photo Meal" nutrition
-estimator, the app sends your request through our server proxy to Google's Gemini
-API, which generates the response. The proxy only forwards your request to Google
-and does not store it. What is sent:
+Once you have opted in and use one of these features, the app sends your request
+through our server proxy to Google's Gemini API, which generates the response.
+The proxy only forwards your request to Google and does not store it. What is
+sent:
 
-- **AI Coach:** the text of your questions and the conversation, plus a summary
-  of data you have logged **in the app** — your profile (age, sex, height, goal,
-  activity level), your app-logged weigh-ins, daily nutrition totals, and workout
-  summaries. **Apple Health data is excluded from this summary.**
 - **Photo Meal:** the food **photograph** you provide and any description you
   type, so the model can estimate its nutrition.
+- **AI food estimate:** the food name you searched for.
 
-We send this only to generate coaching text and nutrition estimates. We use
+Your profile, weigh-ins, diet log, workouts, and Apple Health data are not sent.
+
+We send this only to generate nutrition estimates. We use
 Google's paid API tier, under which **your content is not used to train Google's
 models**. Google processes it as a service provider under its terms
 (https://ai.google.dev/gemini-api/terms) and privacy policy

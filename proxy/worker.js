@@ -12,7 +12,7 @@
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 // Tried in order — lite is the default (noticeably faster + more spare capacity);
 // if it's overloaded we fall through to full flash. Both are multimodal
-// (coach chat + meal photos); "latest" aliases avoid version churn.
+// (meal photos + food estimates); "latest" aliases avoid version churn.
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 
 const ATTEMPTS_PER_MODEL = 2;

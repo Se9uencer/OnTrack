@@ -63,8 +63,6 @@ enum TourDeepLink: Equatable {
 final class TabRouter: ObservableObject {
     static let shared = TabRouter()
     @Published var selected: AppTab = .today
-    /// Set to true to push the Coach screen onto the Today tab's stack.
-    @Published var presentCoach = false
     @Published var pendingDeepLink: TourDeepLink?
     /// Set by Settings' "Take the tour" row. The tour is always presented from Today
     /// (never from Settings itself) so a slide's "Try it" only ever has to dismiss
