@@ -71,3 +71,13 @@ private struct MedicineOptions: DynamicOptionsProvider {
         }
     }
 }
+
+/// Lists OnTrack in the Shortcuts app; without this the action is only found by searching in an editor.
+struct OnTrackShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: LogMedicineIntent(),
+                    phrases: ["Log medicine in \(.applicationName)"],
+                    shortTitle: "Log Medicine",
+                    systemImageName: "pills.fill")
+    }
+}
