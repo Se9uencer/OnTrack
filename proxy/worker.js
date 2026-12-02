@@ -16,7 +16,10 @@ const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat
 const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 
 const ATTEMPTS_PER_MODEL = 2;
-const UPSTREAM_TIMEOUT_MS = 20_000; // per attempt — Gemini hanging shouldn't hang the app
+// Time limits sit below the app's own timeouts (20s for a food estimate, 60s for a meal
+// photo, see AIClient.swift) so a hung first model still leaves room for the fallback.
+const TEXT_LIMITS = { attemptMs: 9_000, totalMs: 18_000 };
+const IMAGE_LIMITS = { attemptMs: 35_000, totalMs: 55_000 };
 const BACKOFF_BASE_MS = 300;
 const BACKOFF_MAX_MS = 4_000;
 
@@ -32,6 +35,12 @@ export function isRetryableStatus(status) {
 export function computeBackoffMs(attempt) {
   const cap = Math.min(BACKOFF_BASE_MS * 2 ** attempt, BACKOFF_MAX_MS);
   return Math.random() * cap;
+}
+
+function hasImage(body) {
+  return Array.isArray(body.messages) && body.messages.some(
+    (m) => Array.isArray(m?.content) && m.content.some((part) => part?.type === "image_url")
+  );
 }
 
 export async function fetchWithTimeout(url, options, timeoutMs) {
@@ -83,13 +92,17 @@ export default {
     // the next model. A retryable response's body is small JSON (not the SSE stream), so
     // retrying is safe for both streaming and non-streaming requests. Any non-retryable
     // response (success or a real 4xx error) is returned immediately. A request that times
-    // out or can't reach Gemini at all (network error) is treated the same as a retryable
-    // status — worth falling back, not a reason to break early.
+    // out or can't reach Gemini at all (network error) goes straight to the next model:
+    // waiting on the same one again would use up the time the fallback needs.
+    const { attemptMs, totalMs } = hasImage(body) ? IMAGE_LIMITS : TEXT_LIMITS;
+    const deadline = Date.now() + totalMs;
     let upstream = null;
     outer: for (const model of MODELS) {
       body.model = model; // pin server-side so provider/model swaps need no app update
       const payload = JSON.stringify(body);
       for (let attempt = 0; attempt < ATTEMPTS_PER_MODEL; attempt++) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) break outer;
         try {
           upstream = await fetchWithTimeout(GEMINI_URL, {
             method: "POST",
@@ -98,10 +111,11 @@ export default {
               "Content-Type": "application/json",
             },
             body: payload,
-          }, UPSTREAM_TIMEOUT_MS);
+          }, Math.min(attemptMs, remainingMs));
           if (!isRetryableStatus(upstream.status)) break outer;
         } catch {
-          upstream = null; // timed out or network error — fall through to retry/fallback
+          upstream = null; // timed out or network error — try the next model
+          break;
         }
         if (attempt < ATTEMPTS_PER_MODEL - 1) {
           await new Promise((r) => setTimeout(r, computeBackoffMs(attempt)));

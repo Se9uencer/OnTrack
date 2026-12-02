@@ -205,17 +205,17 @@ describe("fallback chain", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4); // 2 models x 2 attempts each
   });
 
-  it("treats a timeout/network error as retryable and returns 504 if every attempt fails that way", async () => {
+  it("moves to the next model on a timeout/network error and returns 504 if every model fails that way", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const fetchMock = vi.fn().mockRejectedValue(new DOMException("Aborted", "AbortError"));
     vi.stubGlobal("fetch", fetchMock);
 
     const res = await worker.fetch(makeRequest(), baseEnv());
     expect(res.status).toBe(504);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(2); // one per model
   });
 
-  it("recovers from a timeout on the first attempt if the retry on the same model succeeds", async () => {
+  it("recovers from a timeout on the first model if the fallback model succeeds", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     let attempt = 0;
     const fetchMock = vi.fn(async () => {
@@ -228,6 +228,44 @@ describe("fallback chain", () => {
     const res = await worker.fetch(makeRequest(), baseEnv());
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("time limits", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  // Resolves after delayMs unless aborted first.
+  const slowFetch = (delayFor) =>
+    vi.fn((_url, options) => new Promise((resolve, reject) => {
+      const delayMs = delayFor(JSON.parse(options.body).model);
+      setTimeout(() => resolve(jsonResponse(200, { ok: true })), delayMs);
+      options.signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+    }));
+
+  it("reaches the fallback model before the app's 20s food-estimate timeout when the first hangs", async () => {
+    vi.useFakeTimers();
+    const fetchMock = slowFetch((model) => (model === "gemini-flash-lite-latest" ? 1e6 : 1_000));
+    vi.stubGlobal("fetch", fetchMock);
+    let status;
+    worker.fetch(makeRequest(), baseEnv()).then((res) => { status = res.status; });
+    await vi.advanceTimersByTimeAsync(19_000);
+    expect(status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("lets a meal photo take 25s without aborting it", async () => {
+    vi.useFakeTimers();
+    const fetchMock = slowFetch(() => 25_000);
+    vi.stubGlobal("fetch", fetchMock);
+    const content = [{ type: "image_url", image_url: { url: "data:image/jpeg;base64,AA==" } }];
+    let status;
+    worker.fetch(makeRequest({ messages: [{ role: "user", content }] }), baseEnv()).then((res) => { status = res.status; });
+    await vi.advanceTimersByTimeAsync(26_000);
+    expect(status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 
