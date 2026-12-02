@@ -30,8 +30,8 @@ final class LightweightMigrationTests: XCTestCase {
             try? FileManager.default.removeItem(at: workingURL.deletingLastPathComponent())
         }
 
-        let schema = Schema([FoodItem.self, DiaryEntry.self])
-        let config = ModelConfiguration(schema: schema, url: workingURL)
+        let schema = OnTrackApp.schema // full schema, so newly added models are covered too
+        let config = ModelConfiguration(schema: schema, url: workingURL, cloudKitDatabase: .none)
         let container = try ModelContainer(for: schema, configurations: config) // must not throw
 
         let entries = try container.mainContext.fetch(FetchDescriptor<DiaryEntry>())

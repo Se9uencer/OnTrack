@@ -23,4 +23,4 @@ Archive (Product → Archive) → Distribute → App Store Connect → TestFligh
 - `OnTrack/Sources/Models/` — SwiftData models (CloudKit-compatible: defaults on everything, optional relationships) + bundled exercise database (616 exercises, read-only JSON kept out of SwiftData so CloudKit sync doesn't duplicate it)
 - `OnTrack/Sources/Services/` — HealthKit, food search (Open Food Facts + USDA), AI client (Gemini via proxy), notifications, TDEE/macro math
 - `proxy/` — Cloudflare Worker that fronts the Gemini API
-- `OnTrack/Sources/Views/` — one folder per tab: Today, Diet, Workout, Weight, Faith, Settings, plus Onboarding
+- `OnTrack/Sources/Views/` — one folder per tab: Today, Diet, Workout, Weight, Faith, Medicine, Settings, plus Onboarding

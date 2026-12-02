@@ -32,6 +32,8 @@ shared:
 - **Diet log:** foods you log and their calories, protein, carbohydrates, fat,
   and dates.
 - **Workouts:** exercises, sets, reps, weights, dates, and your saved templates.
+- **Medicines:** the names, dose labels, schedules, reminder times, and doses you
+  log. These are never sent to the AI provider or to any server of ours.
 - **App settings:** units and reminder preferences.
 
 If your device has iCloud Backup enabled, this local data may be included in
@@ -70,7 +72,7 @@ sent:
   type, so the model can estimate its nutrition.
 - **AI food estimate:** the food name you searched for.
 
-Your profile, weigh-ins, diet log, workouts, and Apple Health data are not sent.
+Your profile, weigh-ins, diet log, workouts, medicines, and Apple Health data are not sent.
 
 We send this only to generate nutrition estimates. We use
 Google's paid API tier, under which **your content is not used to train Google's
@@ -103,7 +105,8 @@ the receiving service can see your device's IP address.
   nutrition estimates (see Section 4.1).
 - **Photo Library:** if you choose a meal photo from your library, iOS shares
   only the photo you pick; the app cannot browse your library.
-- **Notifications:** local reminders (e.g. a daily weigh-in nudge) generated on
+- **Notifications:** local reminders (e.g. the workout rest timer and medicine
+  reminders, which name the medicine) generated on
   your device. We operate no push server.
 
 ## 7. Data retention and deletion

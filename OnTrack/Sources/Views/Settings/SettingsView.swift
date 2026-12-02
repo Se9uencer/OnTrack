@@ -20,6 +20,9 @@ struct SettingsView: View {
                     profileSection(profile)
                     targetsSection(profile)
                 }
+                Section {
+                    NavigationLink { MedicineView() } label: { Label("Medicine", systemImage: "pills.fill") }
+                }
                 Section("Units") {
                     Picker("Weight units", selection: $useMetric) {
                         Text("Pounds (lb)").tag(false)

@@ -7,6 +7,7 @@ struct TodayView: View {
     @Query(sort: \BodyWeightEntry.date, order: .reverse) private var weights: [BodyWeightEntry]
     @Query(sort: \DiaryEntry.date) private var allEntries: [DiaryEntry]
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
+    @Query(sort: \Medicine.createdAt) private var medicines: [Medicine]
     @Query private var faithEntries: [FaithLogEntry]
     @AppStorage("useMetric") private var useMetric = false
     @AppStorage("faithTradition") private var faithTradition = ""
@@ -24,6 +25,7 @@ struct TodayView: View {
                     caloriesHero
                     macroRow
                     recentlyEaten
+                    if !medicines.isEmpty { medicineCard }
                     weightCard
                     workoutCard
                     if !faithTradition.isEmpty { faithCard }
@@ -315,6 +317,25 @@ struct TodayView: View {
             .card()
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Medicine
+
+    private var medicineCard: some View {
+        VStack(spacing: 12) {
+            NavigationLink { MedicineView() } label: {
+                HStack {
+                    Text("Medicine").font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            ForEach(medicines) { MedicineRow(medicine: $0) }
+        }
+        .padding()
+        .card()
     }
 
     // MARK: Faith
